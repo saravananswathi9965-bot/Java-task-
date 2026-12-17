@@ -1,182 +1,101 @@
 
-import java.util.*;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
 
-class Stock {
-    String name;
-    double price;
+public class AIChatbot extends JFrame {
 
-    Stock(String name, double price) {
-        this.name = name;
-        this.price = price;
+    JTextArea chatArea;
+    JTextField inputField;
+    JButton sendButton;
+
+    AIChatbot() {
+
+        setTitle("Artificial Intelligence Chatbot");
+        setSize(500, 550);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLayout(new BorderLayout());
+
+        chatArea = new JTextArea();
+        chatArea.setEditable(false);
+        chatArea.setFont(new Font("Arial", Font.PLAIN, 15));
+
+        JScrollPane scroll = new JScrollPane(chatArea);
+
+        inputField = new JTextField();
+        sendButton = new JButton("Send");
+
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.add(inputField, BorderLayout.CENTER);
+        panel.add(sendButton, BorderLayout.EAST);
+
+        add(scroll, BorderLayout.CENTER);
+        add(panel, BorderLayout.SOUTH);
+
+        chatArea.append("AI Bot: Hello! Welcome to AI Chatbot.\n");
+        chatArea.append("AI Bot: How can I help you?\n\n");
+
+        sendButton.addActionListener(e -> sendMessage());
+
+        inputField.addActionListener(e -> sendMessage());
+
+        setVisible(true);
     }
-}
 
-public class StockTradingPlatform {
+    void sendMessage() {
 
-    static Scanner sc = new Scanner(System.in);
+        String message = inputField.getText().trim();
 
-    static double balance = 100000;
+        if (message.isEmpty()) {
+            return;
+        }
 
-    static Stock[] stocks = {
-        new Stock("TCS", 3500),
-        new Stock("INFOSYS", 1800),
-        new Stock("WIPRO", 500),
-        new Stock("RELIANCE", 2500)
-    };
+        chatArea.append("You: " + message + "\n");
 
-    static int[] quantity = new int[4];
+        String response = getResponse(message.toLowerCase());
+
+        chatArea.append("AI Bot: " + response + "\n\n");
+
+        inputField.setText("");
+    }
+
+    String getResponse(String msg) {
+
+        if (msg.contains("hello") || msg.contains("hi")) {
+            return "Hello! Nice to meet you.";
+
+        } else if (msg.contains("name")) {
+            return "I am your Artificial Intelligence Chatbot.";
+
+        } else if (msg.contains("how are you")) {
+            return "I am fine! Thank you for asking.";
+
+        } else if (msg.contains("java")) {
+            return "Java is an object-oriented programming language.";
+
+        } else if (msg.contains("python")) {
+            return "Python is a simple and powerful programming language.";
+
+        } else if (msg.contains("help")) {
+            return "Sure! I am here to help you.";
+
+        } else if (msg.contains("time")) {
+            return "Current time is " +
+                    java.time.LocalTime.now().withNano(0);
+
+        } else if (msg.contains("bye")) {
+            return "Goodbye! Have a nice day.";
+
+        } else if (msg.contains("thank")) {
+            return "You are welcome!";
+
+        } else {
+            return "Sorry, I don't understand. Please ask another question.";
+        }
+    }
 
     public static void main(String[] args) {
 
-        int choice;
-
-        System.out.println("================================");
-        System.out.println("      STOCK TRADING PLATFORM");
-        System.out.println("================================");
-
-        do {
-            System.out.println("\n1. View Stocks");
-            System.out.println("2. Buy Stocks");
-            System.out.println("3. Sell Stocks");
-            System.out.println("4. View Portfolio");
-            System.out.println("5. Exit");
-
-            System.out.print("Enter your choice: ");
-            choice = sc.nextInt();
-
-            switch (choice) {
-
-                case 1:
-                    viewStocks();
-                    break;
-
-                case 2:
-                    buyStocks();
-                    break;
-
-                case 3:
-                    sellStocks();
-                    break;
-
-                case 4:
-                    viewPortfolio();
-                    break;
-
-                case 5:
-                    System.out.println("Thank you for using the platform!");
-                    break;
-
-                default:
-                    System.out.println("Invalid choice!");
-            }
-
-        } while (choice != 5);
-
-        sc.close();
-    }
-
-    static void viewStocks() {
-
-        System.out.println("\n----- STOCK MARKET -----");
-
-        for (int i = 0; i < stocks.length; i++) {
-            System.out.println((i + 1) + ". "
-                    + stocks[i].name
-                    + " - Rs." + stocks[i].price);
-        }
-    }
-
-    static void buyStocks() {
-
-        viewStocks();
-
-        System.out.print("Select stock number: ");
-        int index = sc.nextInt() - 1;
-
-        if (index < 0 || index >= stocks.length) {
-            System.out.println("Invalid stock!");
-            return;
-        }
-
-        System.out.print("Enter quantity: ");
-        int qty = sc.nextInt();
-
-        if (qty <= 0) {
-            System.out.println("Invalid quantity!");
-            return;
-        }
-
-        double cost = stocks[index].price * qty;
-
-        if (cost <= balance) {
-
-            balance -= cost;
-            quantity[index] += qty;
-
-            System.out.println("Stock purchased successfully!");
-            System.out.println("Remaining Balance: Rs." + balance);
-
-        } else {
-            System.out.println("Insufficient balance!");
-        }
-    }
-
-    static void sellStocks() {
-
-        viewStocks();
-
-        System.out.print("Select stock number: ");
-        int index = sc.nextInt() - 1;
-
-        if (index < 0 || index >= stocks.length) {
-            System.out.println("Invalid stock!");
-            return;
-        }
-
-        System.out.print("Enter quantity: ");
-        int qty = sc.nextInt();
-
-        if (qty <= 0) {
-            System.out.println("Invalid quantity!");
-            return;
-        }
-
-        if (qty <= quantity[index]) {
-
-            double amount = stocks[index].price * qty;
-
-            balance += amount;
-            quantity[index] -= qty;
-
-            System.out.println("Stock sold successfully!");
-            System.out.println("Amount received: Rs." + amount);
-
-        } else {
-            System.out.println("Not enough stocks available!");
-        }
-    }
-
-    static void viewPortfolio() {
-
-        double totalValue = 0;
-
-        System.out.println("\n----- MY PORTFOLIO -----");
-
-        for (int i = 0; i < stocks.length; i++) {
-
-            double value = quantity[i] * stocks[i].price;
-
-            totalValue += value;
-
-            System.out.println(stocks[i].name
-                    + " Quantity: " + quantity[i]
-                    + " Value: Rs." + value);
-        }
-
-        System.out.println("Available Balance: Rs." + balance);
-
-        System.out.println("Total Portfolio Value: Rs."
-                + (balance + totalValue));
+        new AIChatbot();
     }
 }
-
